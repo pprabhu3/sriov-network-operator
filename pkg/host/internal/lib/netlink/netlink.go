@@ -55,6 +55,9 @@ type NetlinkLib interface {
 	// VDPANewDev adds new VDPA device
 	// Equivalent to: `vdpa dev add name <name> mgmtdev <mgmtBus>/mgmtName [params]`
 	VDPANewDev(name, mgmtBus, mgmtName string, params netlink.VDPANewDevParams) error
+	// VDPAGetMGMTDevByBusAndName returns VDPA management device selected by bus and name
+	// Equivalent to: `vdpa mgmtdev show <bus>/<name>`
+	VDPAGetMGMTDevByBusAndName(bus, name string) (*netlink.VDPAMGMTDev, error)
 	// DevlinkGetDeviceParamByName returns specific parameter for devlink device
 	// Equivalent to: `devlink dev param show <bus>/<device> name <param>`
 	DevlinkGetDeviceParamByName(bus string, device string, param string) (*netlink.DevlinkParam, error)
@@ -163,6 +166,12 @@ func (w *libWrapper) VDPADelDev(name string) error {
 // Equivalent to: `vdpa dev add name <name> mgmtdev <mgmtBus>/mgmtName [params]`
 func (w *libWrapper) VDPANewDev(name, mgmtBus, mgmtName string, params netlink.VDPANewDevParams) error {
 	return netlink.VDPANewDev(name, mgmtBus, mgmtName, params)
+}
+
+// VDPAGetMGMTDevByBusAndName returns VDPA management device selected by bus and name
+// Equivalent to: `vdpa mgmtdev show <bus>/<name>`
+func (w *libWrapper) VDPAGetMGMTDevByBusAndName(bus, name string) (*netlink.VDPAMGMTDev, error) {
+	return netlink.VDPAGetMGMTDevByBusAndName(bus, name)
 }
 
 // DevlinkGetDeviceParamByName returns specific parameter for devlink device

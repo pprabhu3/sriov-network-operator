@@ -228,17 +228,17 @@ func (mr *MockHostManagerInterfaceMockRecorder) ConfigureVfGUID(vfAddr, pfAddr, 
 }
 
 // CreateVDPADevice mocks base method.
-func (m *MockHostManagerInterface) CreateVDPADevice(pciAddr, vdpaType string) error {
+func (m *MockHostManagerInterface) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateVDPADevice", pciAddr, vdpaType)
+	ret := m.ctrl.Call(m, "CreateVDPADevice", pciAddr, vdpaType, maxVirtQueuePairs)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CreateVDPADevice indicates an expected call of CreateVDPADevice.
-func (mr *MockHostManagerInterfaceMockRecorder) CreateVDPADevice(pciAddr, vdpaType any) *gomock.Call {
+func (mr *MockHostManagerInterfaceMockRecorder) CreateVDPADevice(pciAddr, vdpaType, maxVirtQueuePairs any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVDPADevice", reflect.TypeOf((*MockHostManagerInterface)(nil).CreateVDPADevice), pciAddr, vdpaType)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVDPADevice", reflect.TypeOf((*MockHostManagerInterface)(nil).CreateVDPADevice), pciAddr, vdpaType, maxVirtQueuePairs)
 }
 
 // DeleteVDPADevice mocks base method.
@@ -327,6 +327,34 @@ func (m *MockHostManagerInterface) DiscoverSriovVirtualDevices() ([]v1.Interface
 func (mr *MockHostManagerInterfaceMockRecorder) DiscoverSriovVirtualDevices() *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiscoverSriovVirtualDevices", reflect.TypeOf((*MockHostManagerInterface)(nil).DiscoverSriovVirtualDevices))
+}
+
+// DiscoverVDPAMaxSupportedVirtQueuePairs mocks base method.
+func (m *MockHostManagerInterface) DiscoverVDPAMaxSupportedVirtQueuePairs(pciAddr string) int {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DiscoverVDPAMaxSupportedVirtQueuePairs", pciAddr)
+	ret0, _ := ret[0].(int)
+	return ret0
+}
+
+// DiscoverVDPAMaxSupportedVirtQueuePairs indicates an expected call of DiscoverVDPAMaxSupportedVirtQueuePairs.
+func (mr *MockHostManagerInterfaceMockRecorder) DiscoverVDPAMaxSupportedVirtQueuePairs(pciAddr any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiscoverVDPAMaxSupportedVirtQueuePairs", reflect.TypeOf((*MockHostManagerInterface)(nil).DiscoverVDPAMaxSupportedVirtQueuePairs), pciAddr)
+}
+
+// DiscoverVDPAMaxVirtQueuePairs mocks base method.
+func (m *MockHostManagerInterface) DiscoverVDPAMaxVirtQueuePairs(pciAddr string) int {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DiscoverVDPAMaxVirtQueuePairs", pciAddr)
+	ret0, _ := ret[0].(int)
+	return ret0
+}
+
+// DiscoverVDPAMaxVirtQueuePairs indicates an expected call of DiscoverVDPAMaxVirtQueuePairs.
+func (mr *MockHostManagerInterfaceMockRecorder) DiscoverVDPAMaxVirtQueuePairs(pciAddr any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiscoverVDPAMaxVirtQueuePairs", reflect.TypeOf((*MockHostManagerInterface)(nil).DiscoverVDPAMaxVirtQueuePairs), pciAddr)
 }
 
 // DiscoverVDPAType mocks base method.

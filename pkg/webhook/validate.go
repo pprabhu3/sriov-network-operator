@@ -246,6 +246,10 @@ func staticValidateSriovNetworkNodePolicy(cr *sriovnetworkv1.SriovNetworkNodePol
 	if (cr.Spec.VdpaType == consts.VdpaTypeVirtio || cr.Spec.VdpaType == consts.VdpaTypeVhost) && cr.Spec.EswitchMode != sriovnetworkv1.ESwithModeSwitchDev {
 		return false, fmt.Errorf("vdpa requires the device to be configured in switchdev mode")
 	}
+	// maxVirtQueuePairs requires vdpaType to be set
+	if cr.Spec.MaxVirtQueuePairs > 0 && cr.Spec.VdpaType == "" {
+		return false, fmt.Errorf("maxVirtQueuePairs requires vdpaType to be set")
+	}
 	// software bridge management: device must be configured in switchdev mode
 	if !cr.Spec.Bridge.IsEmpty() && cr.Spec.EswitchMode != sriovnetworkv1.ESwithModeSwitchDev {
 		return false, fmt.Errorf("software bridge management requires the device to be configured in switchdev mode")
@@ -366,6 +370,11 @@ func validatePolicyForNodeState(policy *sriovnetworkv1.SriovNetworkNodePolicy, s
 			// vdpa: only mellanox cards are supported
 			if (policy.Spec.VdpaType == consts.VdpaTypeVirtio || policy.Spec.VdpaType == consts.VdpaTypeVhost) && iface.Vendor != MellanoxID {
 				return nil, fmt.Errorf("vendor(%s) in CR %s not supported for vdpa interface(%s)", iface.Vendor, policy.GetName(), iface.Name)
+			}
+			if policy.Spec.MaxVirtQueuePairs > 0 && iface.MaxSupportedVDPAVirtQueuePairs > 0 &&
+				policy.Spec.MaxVirtQueuePairs > iface.MaxSupportedVDPAVirtQueuePairs {
+				return nil, fmt.Errorf("maxVirtQueuePairs(%d) in CR %s exceeds hardware maximum(%d) for interface(%s)",
+					policy.Spec.MaxVirtQueuePairs, policy.GetName(), iface.MaxSupportedVDPAVirtQueuePairs, iface.Name)
 			}
 		} else {
 			errorMessage := fmt.Sprintf("Interface: %s was not selected, since NIC model could not be validated due to the following error: %s \n", iface.Name, err)

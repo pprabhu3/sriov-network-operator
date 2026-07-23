@@ -169,6 +169,8 @@ spec:
                             type: string
                           isRdma:
                             type: boolean
+                          maxVirtQueuePairs:
+                            type: integer
                           mtu:
                             type: integer
                           policyName:
@@ -309,6 +311,8 @@ spec:
                             type: string
                           mac:
                             type: string
+                          maxVirtQueuePairs:
+                            type: integer
                           mtu:
                             type: integer
                           name:
@@ -348,6 +352,8 @@ spec:
                       type: string
                     mac:
                       type: string
+                    maxSupportedVdpaVirtQueuePairs:
+                      type: integer
                     mtu:
                       type: integer
                     name:

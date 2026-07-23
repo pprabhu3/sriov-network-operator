@@ -29,16 +29,30 @@ func New(k types.KernelInterface, netlinkLib netlinkLibPkg.NetlinkLib) types.Vdp
 
 // CreateVDPADevice creates VDPA device for VF with required type,
 // pciAddr - PCI address of the VF
-// vdpaType - type of the VDPA device to create: virtio of vhost
-func (v *vdpa) CreateVDPADevice(pciAddr, vdpaType string) error {
+// vdpaType - type of the VDPA device to create: virtio or vhost
+// maxVirtQueuePairs - maximum number of virtqueue pairs; defaults to 32 if 0
+func (v *vdpa) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int) error {
+	if maxVirtQueuePairs == 0 {
+		maxVirtQueuePairs = 32
+	}
 	expectedVDPAName := generateVDPADevName(pciAddr)
-	funcLog := log.Log.WithValues("device", pciAddr, "vdpaType", vdpaType, "name", expectedVDPAName)
+	funcLog := log.Log.WithValues("device", pciAddr, "vdpaType", vdpaType, "name", expectedVDPAName, "maxVirtQueuePairs", maxVirtQueuePairs)
 	funcLog.V(2).Info("CreateVDPADevice(): create VDPA device for VF")
 	expectedDriver := vdpaTypeToDriver(vdpaType)
 	if expectedDriver == "" {
 		return fmt.Errorf("unknown VDPA device type: %s", vdpaType)
 	}
-	_, err := v.netlinkLib.VDPAGetDevByName(expectedVDPAName)
+	mgmtDev, err := v.netlinkLib.VDPAGetMGMTDevByBusAndName(constants.BusPci, pciAddr)
+	if err != nil {
+		funcLog.V(2).Info("CreateVDPADevice(): unable to get VDPA management device, skipping hw max validation", "error", err)
+	} else if mgmtDev.MaxVQS > 0 {
+		maxAllowedPairs := int((mgmtDev.MaxVQS - 1) / 2)
+		if maxVirtQueuePairs > maxAllowedPairs {
+			return fmt.Errorf("maxVirtQueuePairs(%d) exceeds hardware maximum(%d) for device %s (max_supported_vqs=%d)",
+				maxVirtQueuePairs, maxAllowedPairs, pciAddr, mgmtDev.MaxVQS)
+		}
+	}
+	_, err = v.netlinkLib.VDPAGetDevByName(expectedVDPAName)
 	if err != nil {
 		if !errors.Is(err, syscall.ENODEV) {
 			funcLog.Error(err, "CreateVDPADevice(): fail to check if VDPA device exist")
@@ -46,7 +60,7 @@ func (v *vdpa) CreateVDPADevice(pciAddr, vdpaType string) error {
 		}
 		// first try to create VDPA device with MaxVQP parameter set to 32 to exactly match HW offloading use-case with the
 		// old swtichdev implementation. Create device without MaxVQP parameter if it is not supported.
-		if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr, netlink.VDPANewDevParams{MaxVQP: 32}); err != nil {
+		if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr, netlink.VDPANewDevParams{MaxVQP: uint16(maxVirtQueuePairs)}); err != nil {
 			if !errors.Is(err, syscall.ENOTSUP) {
 				funcLog.Error(err, "CreateVDPADevice(): fail to create VDPA device with MaxVQP parameter")
 				return err
@@ -120,6 +134,45 @@ func (v *vdpa) DiscoverVDPAType(pciAddr string) string {
 		funcLog.Error(nil, "DiscoverVDPAType(): WARNING: unknown VDPA device type for VF, ignore")
 	}
 	return vdpaType
+}
+
+// DiscoverVDPAMaxVirtQueuePairs returns the current max virtqueue pairs
+// for an existing VDPA device, computed as (MaxVQS - 1) / 2.
+// Returns 0 if the device is not found or MaxVQS is not available.
+func (v *vdpa) DiscoverVDPAMaxVirtQueuePairs(pciAddr string) int {
+	expectedVDPAName := generateVDPADevName(pciAddr)
+	funcLog := log.Log.WithValues("device", pciAddr, "name", expectedVDPAName)
+	dev, err := v.netlinkLib.VDPAGetDevByName(expectedVDPAName)
+	if err != nil {
+		funcLog.V(2).Info("DiscoverVDPAMaxVirtQueuePairs(): unable to get VDPA device", "error", err)
+		return 0
+	}
+	if dev.MaxVQS < 3 {
+		funcLog.V(2).Info("DiscoverVDPAMaxVirtQueuePairs(): MaxVQS too small", "MaxVQS", dev.MaxVQS)
+		return 0
+	}
+	pairs := int((dev.MaxVQS - 1) / 2)
+	funcLog.V(2).Info("DiscoverVDPAMaxVirtQueuePairs(): discovered", "MaxVQS", dev.MaxVQS, "maxVirtQueuePairs", pairs)
+	return pairs
+}
+
+// DiscoverVDPAMaxSupportedVirtQueuePairs returns the hardware-maximum
+// virtqueue pairs from the VDPA management device, computed as (MaxVQS - 1) / 2.
+// Returns 0 if the management device is not available.
+func (v *vdpa) DiscoverVDPAMaxSupportedVirtQueuePairs(pciAddr string) int {
+	funcLog := log.Log.WithValues("device", pciAddr)
+	mgmtDev, err := v.netlinkLib.VDPAGetMGMTDevByBusAndName(constants.BusPci, pciAddr)
+	if err != nil {
+		funcLog.V(2).Info("DiscoverVDPAMaxSupportedVirtQueuePairs(): unable to get VDPA management device", "error", err)
+		return 0
+	}
+	if mgmtDev.MaxVQS < 3 {
+		funcLog.V(2).Info("DiscoverVDPAMaxSupportedVirtQueuePairs(): MaxVQS too small", "MaxVQS", mgmtDev.MaxVQS)
+		return 0
+	}
+	pairs := int((mgmtDev.MaxVQS - 1) / 2)
+	funcLog.V(2).Info("DiscoverVDPAMaxSupportedVirtQueuePairs(): discovered hardware max", "MaxVQS", mgmtDev.MaxVQS, "maxSupportedPairs", pairs)
+	return pairs
 }
 
 // generates predictable name for VDPA device, example: vpda:0000:03:00.1

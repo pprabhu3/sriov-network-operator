@@ -44,50 +44,53 @@ type Interface struct {
 }
 
 type VfGroup struct {
-	ResourceName string `json:"resourceName,omitempty"`
-	DeviceType   string `json:"deviceType,omitempty"`
-	VfRange      string `json:"vfRange,omitempty"`
-	PolicyName   string `json:"policyName,omitempty"`
-	Mtu          int    `json:"mtu,omitempty"`
-	IsRdma       bool   `json:"isRdma,omitempty"`
-	VdpaType     string `json:"vdpaType,omitempty"`
+	ResourceName      string `json:"resourceName,omitempty"`
+	DeviceType        string `json:"deviceType,omitempty"`
+	VfRange           string `json:"vfRange,omitempty"`
+	PolicyName        string `json:"policyName,omitempty"`
+	Mtu               int    `json:"mtu,omitempty"`
+	IsRdma            bool   `json:"isRdma,omitempty"`
+	VdpaType          string `json:"vdpaType,omitempty"`
+	MaxVirtQueuePairs int    `json:"maxVirtQueuePairs,omitempty"`
 }
 
 type InterfaceExt struct {
-	Name              string            `json:"name,omitempty"`
-	Mac               string            `json:"mac,omitempty"`
-	Driver            string            `json:"driver,omitempty"`
-	PciAddress        string            `json:"pciAddress"`
-	Vendor            string            `json:"vendor,omitempty"`
-	DeviceID          string            `json:"deviceID,omitempty"`
-	NetFilter         string            `json:"netFilter,omitempty"`
-	Mtu               int               `json:"mtu,omitempty"`
-	NumVfs            int               `json:"numVfs,omitempty"`
-	LinkSpeed         string            `json:"linkSpeed,omitempty"`
-	LinkType          string            `json:"linkType,omitempty"`
-	LinkAdminState    string            `json:"linkAdminState,omitempty"`
-	EswitchMode       string            `json:"eSwitchMode,omitempty"`
-	ExternallyManaged bool              `json:"externallyManaged,omitempty"`
-	TotalVfs          int               `json:"totalvfs,omitempty"`
-	VFs               []VirtualFunction `json:"Vfs,omitempty"`
-	AltNames          []string          `json:"altNames,omitempty"`
+	Name                           string            `json:"name,omitempty"`
+	Mac                            string            `json:"mac,omitempty"`
+	Driver                         string            `json:"driver,omitempty"`
+	PciAddress                     string            `json:"pciAddress"`
+	Vendor                         string            `json:"vendor,omitempty"`
+	DeviceID                       string            `json:"deviceID,omitempty"`
+	NetFilter                      string            `json:"netFilter,omitempty"`
+	Mtu                            int               `json:"mtu,omitempty"`
+	NumVfs                         int               `json:"numVfs,omitempty"`
+	LinkSpeed                      string            `json:"linkSpeed,omitempty"`
+	LinkType                       string            `json:"linkType,omitempty"`
+	LinkAdminState                 string            `json:"linkAdminState,omitempty"`
+	EswitchMode                    string            `json:"eSwitchMode,omitempty"`
+	ExternallyManaged              bool              `json:"externallyManaged,omitempty"`
+	TotalVfs                       int               `json:"totalvfs,omitempty"`
+	MaxSupportedVDPAVirtQueuePairs int               `json:"maxSupportedVdpaVirtQueuePairs,omitempty"`
+	VFs                            []VirtualFunction `json:"Vfs,omitempty"`
+	AltNames                       []string          `json:"altNames,omitempty"`
 }
 type InterfaceExts []InterfaceExt
 
 type VirtualFunction struct {
-	Name            string `json:"name,omitempty"`
-	Mac             string `json:"mac,omitempty"`
-	Assigned        string `json:"assigned,omitempty"`
-	Driver          string `json:"driver,omitempty"`
-	PciAddress      string `json:"pciAddress"`
-	Vendor          string `json:"vendor,omitempty"`
-	DeviceID        string `json:"deviceID,omitempty"`
-	Vlan            int    `json:"Vlan,omitempty"`
-	Mtu             int    `json:"mtu,omitempty"`
-	VfID            int    `json:"vfID"`
-	VdpaType        string `json:"vdpaType,omitempty"`
-	RepresentorName string `json:"representorName,omitempty"`
-	GUID            string `json:"guid,omitempty"`
+	Name              string `json:"name,omitempty"`
+	Mac               string `json:"mac,omitempty"`
+	Assigned          string `json:"assigned,omitempty"`
+	Driver            string `json:"driver,omitempty"`
+	PciAddress        string `json:"pciAddress"`
+	Vendor            string `json:"vendor,omitempty"`
+	DeviceID          string `json:"deviceID,omitempty"`
+	Vlan              int    `json:"Vlan,omitempty"`
+	Mtu               int    `json:"mtu,omitempty"`
+	VfID              int    `json:"vfID"`
+	VdpaType          string `json:"vdpaType,omitempty"`
+	MaxVirtQueuePairs int    `json:"maxVirtQueuePairs,omitempty"`
+	RepresentorName   string `json:"representorName,omitempty"`
+	GUID              string `json:"guid,omitempty"`
 }
 
 // Bridges contains list of bridges

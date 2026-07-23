@@ -146,6 +146,11 @@ spec:
                 - ib
                 - IB
                 type: string
+              maxVirtQueuePairs:
+                description: Maximum number of virtqueue pairs for vDPA devices. Defaults
+                  to 32 if not set.
+                minimum: 1
+                type: integer
               mtu:
                 description: MTU of VF
                 minimum: 1
