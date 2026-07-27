@@ -102,8 +102,9 @@ func newVirtioVdpaNodePolicy() *v1.SriovNetworkNodePolicy {
 			Name: "p1",
 		},
 		Spec: v1.SriovNetworkNodePolicySpec{
-			DeviceType: consts.DeviceTypeNetDevice,
-			VdpaType:   consts.VdpaTypeVirtio,
+			DeviceType:        consts.DeviceTypeNetDevice,
+			VdpaType:          consts.VdpaTypeVirtio,
+			MaxVirtQueuePairs: 16,
 			NicSelector: v1.SriovNetworkNicSelector{
 				PfNames:     []string{"ens803f1#2-3"},
 				RootDevices: []string{"0000:86:00.1"},
@@ -125,8 +126,9 @@ func newVhostVdpaNodePolicy() *v1.SriovNetworkNodePolicy {
 			Name: "p1",
 		},
 		Spec: v1.SriovNetworkNodePolicySpec{
-			DeviceType: consts.DeviceTypeNetDevice,
-			VdpaType:   consts.VdpaTypeVhost,
+			DeviceType:        consts.DeviceTypeNetDevice,
+			VdpaType:          consts.VdpaTypeVhost,
+			MaxVirtQueuePairs: 8,
 			NicSelector: v1.SriovNetworkNicSelector{
 				PfNames:     []string{"ens803f1"},
 				RootDevices: []string{"0000:86:00.1"},
@@ -584,11 +586,12 @@ func TestSriovNetworkNodePolicyApply(t *testing.T) {
 					PciAddress: "0000:86:00.1",
 					VfGroups: []v1.VfGroup{
 						{
-							DeviceType:   consts.DeviceTypeNetDevice,
-							VdpaType:     consts.VdpaTypeVirtio,
-							ResourceName: "virtiovdpa",
-							VfRange:      "2-3",
-							PolicyName:   "p1",
+							DeviceType:        consts.DeviceTypeNetDevice,
+							VdpaType:          consts.VdpaTypeVirtio,
+							MaxVirtQueuePairs: 16,
+							ResourceName:      "virtiovdpa",
+							VfRange:           "2-3",
+							PolicyName:        "p1",
 						},
 						{
 							DeviceType:   consts.DeviceTypeNetDevice,
@@ -822,11 +825,12 @@ func TestVirtioVdpaNodePolicyApply(t *testing.T) {
 					PciAddress: "0000:86:00.1",
 					VfGroups: []v1.VfGroup{
 						{
-							DeviceType:   consts.DeviceTypeNetDevice,
-							VdpaType:     consts.VdpaTypeVirtio,
-							ResourceName: "virtiovdpa",
-							VfRange:      "2-3",
-							PolicyName:   "p1",
+							DeviceType:        consts.DeviceTypeNetDevice,
+							VdpaType:          consts.VdpaTypeVirtio,
+							MaxVirtQueuePairs: 16,
+							ResourceName:      "virtiovdpa",
+							VfRange:           "2-3",
+							PolicyName:        "p1",
 						},
 					},
 				},
@@ -869,11 +873,12 @@ func TestVhostVdpaNodePolicyApply(t *testing.T) {
 					PciAddress: "0000:86:00.1",
 					VfGroups: []v1.VfGroup{
 						{
-							DeviceType:   consts.DeviceTypeNetDevice,
-							VdpaType:     consts.VdpaTypeVhost,
-							ResourceName: "vhostvdpa",
-							VfRange:      "0-1",
-							PolicyName:   "p1",
+							DeviceType:        consts.DeviceTypeNetDevice,
+							VdpaType:          consts.VdpaTypeVhost,
+							MaxVirtQueuePairs: 8,
+							ResourceName:      "vhostvdpa",
+							VfRange:           "0-1",
+							PolicyName:        "p1",
 						},
 					},
 				},

@@ -114,6 +114,7 @@ status:
 | `mtu` | int | MTU for VFs in this group |
 | `isRdma` | bool | Enable RDMA support |
 | `vdpaType` | string | vDPA type if applicable |
+| `maxVirtQueuePairs` | int | Maximum virtqueue pairs for vDPA devices (defaults to 32) |
 
 ### Virtual Function Status
 
@@ -130,6 +131,7 @@ status:
 | `mtu` | int | MTU size |
 | `vfID` | int | Virtual function index |
 | `vdpaType` | string | vDPA type |
+| `maxVirtQueuePairs` | int | Current max virtqueue pairs for the vDPA device |
 | `representorName` | string | Representor interface name |
 | `guid` | string | GUID for InfiniBand devices |
 

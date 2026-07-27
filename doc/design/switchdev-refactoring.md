@@ -167,6 +167,7 @@ type VirtualFunction struct {
 	Mtu        int    `json:"mtu,omitempty"`
 	VfID       int    `json:"vfID"`
 + 	VdpaType   string `json:"vdpaType,omitempty"`
++ 	MaxVirtQueuePairs int `json:"maxVirtQueuePairs,omitempty"`
 }
 ```
 

@@ -47,6 +47,7 @@ spec:
   deviceType: netdevice
   eSwitchMode: switchdev
   vdpaType: virtio
+  maxVirtQueuePairs: 16  # optional, defaults to 32 if not set
 ```
 
 ### Create NetworkAttachmentDefinition CRD with OVN-K CNI config

@@ -617,7 +617,9 @@ func (s *sriov) configSriovVFDevices(iface *sriovnetworkv1.Interface) error {
 			// we set eswitch mode before this point and if the desired mode (and current at this point)
 			// is legacy, then VDPA device is already automatically disappeared,
 			// so we don't need to check it
-			if sriovnetworkv1.GetEswitchModeFromSpec(iface) == sriovnetworkv1.ESwithModeSwitchDev && group.VdpaType == "" {
+			if sriovnetworkv1.GetEswitchModeFromSpec(iface) == sriovnetworkv1.ESwithModeSwitchDev {
+				// Always delete any existing VDPA device before potentially recreating it.
+				// This ensures stale devices (wrong type, wrong features) are replaced cleanly.
 				if err := s.vdpaHelper.DeleteVDPADevice(addr); err != nil {
 					log.Log.Error(err, "configSriovVFDevices(): fail to delete VDPA device",
 						"device", addr)
