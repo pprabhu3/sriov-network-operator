@@ -181,6 +181,10 @@ spec:
                             type: string
                           vfRange:
                             type: string
+                          virtioFeatures:
+                            items:
+                              type: string
+                            type: array
                         type: object
                       type: array
                   required:
@@ -327,6 +331,10 @@ spec:
                             type: string
                           vfID:
                             type: integer
+                          virtioFeatures:
+                            items:
+                              type: string
+                            type: array
                         required:
                         - pciAddress
                         - vfID

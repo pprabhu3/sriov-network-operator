@@ -175,7 +175,7 @@ type UdevInterface interface {
 
 type VdpaInterface interface {
 	// CreateVDPADevice creates VDPA device for VF with required type
-	CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int) error
+	CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int, virtioFeatures []string) error
 	// DeleteVDPADevice removes VDPA device for provided pci address
 	DeleteVDPADevice(pciAddr string) error
 	// DiscoverVDPAType returns type of existing VDPA device for VF,
@@ -189,6 +189,10 @@ type VdpaInterface interface {
 	// virtqueue pairs from the VDPA management device, computed as (MaxVQS - 1) / 2.
 	// Returns 0 if the management device is not available.
 	DiscoverVDPAMaxSupportedVirtQueuePairs(pciAddr string) int
+	// DiscoverVDPAVirtioFeatures returns the known virtio feature names currently
+	// configured on an existing VDPA device. Returns nil if the device is not found
+	// or feature information is unavailable.
+	DiscoverVDPAVirtioFeatures(pciAddr string) []string
 }
 
 type BridgeInterface interface {

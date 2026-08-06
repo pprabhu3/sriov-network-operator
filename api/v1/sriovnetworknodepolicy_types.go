@@ -61,6 +61,8 @@ type SriovNetworkNodePolicySpec struct {
 	// +kubebuilder:validation:Minimum=1
 	// Maximum number of virtqueue pairs for vDPA devices. Defaults to 32 if not set.
 	MaxVirtQueuePairs int `json:"maxVirtQueuePairs,omitempty"`
+	// Virtio feature names to enable on vDPA devices. Requires vdpaType.
+	VirtioFeatures []string `json:"virtioFeatures,omitempty"`
 	// Exclude device's NUMA node when advertising this resource by SRIOV network device plugin. Default to false.
 	ExcludeTopology bool `json:"excludeTopology,omitempty"`
 	// don't create the virtual function only allocated them to the device plugin. Defaults to false.

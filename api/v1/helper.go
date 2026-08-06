@@ -266,6 +266,14 @@ func NeedToUpdateSriov(ifaceSpec *Interface, ifaceStatus *InterfaceExt) bool {
 							"vf", vfStatus.VfID, "desired", groupSpec.MaxVirtQueuePairs, "current", vfStatus.MaxVirtQueuePairs)
 						return true
 					}
+					// Desired features must be a subset of live features. Guest negotiation may
+					// add bits (e.g. VIRTIO_NET_F_MAC); extras on the device are not drift.
+					if len(groupSpec.VirtioFeatures) > 0 &&
+						!consts.VirtioFeaturesSubset(groupSpec.VirtioFeatures, vfStatus.VirtioFeatures) {
+						log.V(0).Info("NeedToUpdateSriov(): VF VirtioFeatures needs update",
+							"vf", vfStatus.VfID, "desired", groupSpec.VirtioFeatures, "current", vfStatus.VirtioFeatures)
+						return true
+					}
 					break
 				}
 			}
@@ -533,6 +541,7 @@ func (p *SriovNetworkNodePolicy) generatePfNameVfGroup(iface *InterfaceExt) (*Vf
 		IsRdma:            p.Spec.IsRdma,
 		VdpaType:          p.Spec.VdpaType,
 		MaxVirtQueuePairs: p.Spec.MaxVirtQueuePairs,
+		VirtioFeatures:    p.Spec.VirtioFeatures,
 	}, nil
 }
 

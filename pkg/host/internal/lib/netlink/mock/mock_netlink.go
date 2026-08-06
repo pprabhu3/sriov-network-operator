@@ -355,6 +355,21 @@ func (mr *MockNetlinkLibMockRecorder) VDPAGetDevByName(name any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VDPAGetDevByName", reflect.TypeOf((*MockNetlinkLib)(nil).VDPAGetDevByName), name)
 }
 
+// VDPAGetDevConfigByName mocks base method.
+func (m *MockNetlinkLib) VDPAGetDevConfigByName(name string) (*netlink0.VDPADevConfig, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VDPAGetDevConfigByName", name)
+	ret0, _ := ret[0].(*netlink0.VDPADevConfig)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// VDPAGetDevConfigByName indicates an expected call of VDPAGetDevConfigByName.
+func (mr *MockNetlinkLibMockRecorder) VDPAGetDevConfigByName(name any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VDPAGetDevConfigByName", reflect.TypeOf((*MockNetlinkLib)(nil).VDPAGetDevConfigByName), name)
+}
+
 // VDPAGetMGMTDevByBusAndName mocks base method.
 func (m *MockNetlinkLib) VDPAGetMGMTDevByBusAndName(bus, name string) (*netlink0.VDPAMGMTDev, error) {
 	m.ctrl.T.Helper()

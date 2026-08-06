@@ -31,45 +31,81 @@ func New(k types.KernelInterface, netlinkLib netlinkLibPkg.NetlinkLib) types.Vdp
 // pciAddr - PCI address of the VF
 // vdpaType - type of the VDPA device to create: virtio or vhost
 // maxVirtQueuePairs - maximum number of virtqueue pairs; defaults to 32 if 0
-func (v *vdpa) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int) error {
+// virtioFeatures - optional list of virtio feature names to enable (e.g. "VIRTIO_NET_F_CSUM")
+func (v *vdpa) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int, virtioFeatures []string) error {
 	if maxVirtQueuePairs == 0 {
 		maxVirtQueuePairs = 32
 	}
 	expectedVDPAName := generateVDPADevName(pciAddr)
-	funcLog := log.Log.WithValues("device", pciAddr, "vdpaType", vdpaType, "name", expectedVDPAName, "maxVirtQueuePairs", maxVirtQueuePairs)
+	funcLog := log.Log.WithValues("device", pciAddr, "vdpaType", vdpaType, "name", expectedVDPAName,
+		"maxVirtQueuePairs", maxVirtQueuePairs, "virtioFeatures", virtioFeatures)
 	funcLog.V(2).Info("CreateVDPADevice(): create VDPA device for VF")
 	expectedDriver := vdpaTypeToDriver(vdpaType)
 	if expectedDriver == "" {
 		return fmt.Errorf("unknown VDPA device type: %s", vdpaType)
 	}
+
+	// Validate names + mandatory features (VERSION_1, ACCESS_PLATFORM) before any
+	// create/delete side effects. mlx5 rejects feature provisioning without these.
+	if err := constants.ValidateVirtioFeatures(virtioFeatures); err != nil {
+		return fmt.Errorf("CreateVDPADevice(): invalid virtio features for device %s: %w", pciAddr, err)
+	}
+	featuresBitmap, err := constants.VirtioFeaturesToBitmap(virtioFeatures)
+	if err != nil {
+		return fmt.Errorf("CreateVDPADevice(): invalid virtio features for device %s: %w", pciAddr, err)
+	}
 	mgmtDev, err := v.netlinkLib.VDPAGetMGMTDevByBusAndName(constants.BusPci, pciAddr)
 	if err != nil {
-		funcLog.V(2).Info("CreateVDPADevice(): unable to get VDPA management device, skipping hw max validation", "error", err)
-	} else if mgmtDev.MaxVQS > 0 {
-		maxAllowedPairs := int((mgmtDev.MaxVQS - 1) / 2)
-		if maxVirtQueuePairs > maxAllowedPairs {
-			return fmt.Errorf("maxVirtQueuePairs(%d) exceeds hardware maximum(%d) for device %s (max_supported_vqs=%d)",
-				maxVirtQueuePairs, maxAllowedPairs, pciAddr, mgmtDev.MaxVQS)
+		funcLog.V(2).Info("CreateVDPADevice(): unable to get VDPA management device, skipping hw validation", "error", err)
+	} else {
+		if mgmtDev.MaxVQS > 0 {
+			maxAllowedPairs := int((mgmtDev.MaxVQS - 1) / 2)
+			if maxVirtQueuePairs > maxAllowedPairs {
+				return fmt.Errorf("maxVirtQueuePairs(%d) exceeds hardware maximum(%d) for device %s (max_supported_vqs=%d)",
+					maxVirtQueuePairs, maxAllowedPairs, pciAddr, mgmtDev.MaxVQS)
+			}
+		}
+		// Check requested features are a subset of what the NIC reports as supported.
+		// &^ = "bits in left that are NOT in right" → unsupported requested bits.
+		if featuresBitmap != 0 && mgmtDev.SupportedFeatures != 0 {
+			unsupported := featuresBitmap &^ mgmtDev.SupportedFeatures
+			if unsupported != 0 {
+				return fmt.Errorf("requested virtio features %#x include features not supported by device %s (unsupported: %#x)",
+					featuresBitmap, pciAddr, unsupported)
+			}
 		}
 	}
+
+	// Replace any existing device only after validation succeeded, so a bad
+	// feature list cannot leave the VF without a vDPA device.
 	_, err = v.netlinkLib.VDPAGetDevByName(expectedVDPAName)
-	if err != nil {
-		if !errors.Is(err, syscall.ENODEV) {
-			funcLog.Error(err, "CreateVDPADevice(): fail to check if VDPA device exist")
+	if err == nil {
+		funcLog.V(2).Info("CreateVDPADevice(): replacing existing VDPA device")
+		if err := v.DeleteVDPADevice(pciAddr); err != nil {
+			funcLog.Error(err, "CreateVDPADevice(): fail to delete existing VDPA device before recreate")
 			return err
 		}
-		// first try to create VDPA device with MaxVQP parameter set to 32 to exactly match HW offloading use-case with the
-		// old swtichdev implementation. Create device without MaxVQP parameter if it is not supported.
-		if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr, netlink.VDPANewDevParams{MaxVQP: uint16(maxVirtQueuePairs)}); err != nil {
-			if !errors.Is(err, syscall.ENOTSUP) {
-				funcLog.Error(err, "CreateVDPADevice(): fail to create VDPA device with MaxVQP parameter")
-				return err
-			}
-			funcLog.V(2).Info("failed to create VDPA device with MaxVQP parameter, try without it")
-			if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr, netlink.VDPANewDevParams{}); err != nil {
-				funcLog.Error(err, "CreateVDPADevice(): fail to create VDPA device without MaxVQP parameter")
-				return err
-			}
+	} else if !errors.Is(err, syscall.ENODEV) {
+		funcLog.Error(err, "CreateVDPADevice(): fail to check if VDPA device exist")
+		return err
+	}
+
+	// first try to create VDPA device with MaxVQP parameter set to 32 to exactly match HW offloading use-case with the
+	// old swtichdev implementation. Create device without MaxVQP parameter if it is not supported.
+	// When Features is set, ENOTSUP usually means the feature set was rejected (e.g. missing
+	// ACCESS_PLATFORM) — do not treat that as "MaxVQP unsupported" and retry blindly.
+	if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr,
+		netlink.VDPANewDevParams{MaxVQP: uint16(maxVirtQueuePairs), Features: featuresBitmap}); err != nil {
+		if !errors.Is(err, syscall.ENOTSUP) || featuresBitmap != 0 {
+			funcLog.Error(err, "CreateVDPADevice(): fail to create VDPA device with MaxVQP parameter",
+				"featuresBitmap", fmt.Sprintf("%#x", featuresBitmap))
+			return err
+		}
+		funcLog.V(2).Info("failed to create VDPA device with MaxVQP parameter, try without it")
+		if err := v.netlinkLib.VDPANewDev(expectedVDPAName, constants.BusPci, pciAddr,
+			netlink.VDPANewDevParams{}); err != nil {
+			funcLog.Error(err, "CreateVDPADevice(): fail to create VDPA device without MaxVQP parameter")
+			return err
 		}
 	}
 	err = v.kernel.BindDriverByBusAndDevice(constants.BusVdpa, expectedVDPAName, expectedDriver)
@@ -173,6 +209,23 @@ func (v *vdpa) DiscoverVDPAMaxSupportedVirtQueuePairs(pciAddr string) int {
 	pairs := int((mgmtDev.MaxVQS - 1) / 2)
 	funcLog.V(2).Info("DiscoverVDPAMaxSupportedVirtQueuePairs(): discovered hardware max", "MaxVQS", mgmtDev.MaxVQS, "maxSupportedPairs", pairs)
 	return pairs
+}
+
+// DiscoverVDPAVirtioFeatures returns the known virtio feature names currently
+// configured on an existing VDPA device. Returns nil if the device is not found
+// or feature information is unavailable.
+func (v *vdpa) DiscoverVDPAVirtioFeatures(pciAddr string) []string {
+	expectedVDPAName := generateVDPADevName(pciAddr)
+	funcLog := log.Log.WithValues("device", pciAddr, "name", expectedVDPAName)
+	cfg, err := v.netlinkLib.VDPAGetDevConfigByName(expectedVDPAName)
+	if err != nil {
+		funcLog.V(2).Info("DiscoverVDPAVirtioFeatures(): unable to get VDPA device config", "error", err)
+		return nil
+	}
+	features := constants.VirtioBitmapToFeatures(cfg.Features)
+	funcLog.V(2).Info("DiscoverVDPAVirtioFeatures(): discovered",
+		"features", features, "bitmap", fmt.Sprintf("%#x", cfg.Features))
+	return features
 }
 
 // generates predictable name for VDPA device, example: vpda:0000:03:00.1

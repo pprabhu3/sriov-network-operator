@@ -250,6 +250,15 @@ func staticValidateSriovNetworkNodePolicy(cr *sriovnetworkv1.SriovNetworkNodePol
 	if cr.Spec.MaxVirtQueuePairs > 0 && cr.Spec.VdpaType == "" {
 		return false, fmt.Errorf("maxVirtQueuePairs requires vdpaType to be set")
 	}
+	// virtioFeatures requires vdpaType, known names, and mandatory VERSION_1 + ACCESS_PLATFORM
+	if len(cr.Spec.VirtioFeatures) > 0 {
+		if cr.Spec.VdpaType == "" {
+			return false, fmt.Errorf("virtioFeatures requires vdpaType to be set")
+		}
+		if err := consts.ValidateVirtioFeatures(cr.Spec.VirtioFeatures); err != nil {
+			return false, err
+		}
+	}
 	// software bridge management: device must be configured in switchdev mode
 	if !cr.Spec.Bridge.IsEmpty() && cr.Spec.EswitchMode != sriovnetworkv1.ESwithModeSwitchDev {
 		return false, fmt.Errorf("software bridge management requires the device to be configured in switchdev mode")

@@ -228,17 +228,17 @@ func (mr *MockHostManagerInterfaceMockRecorder) ConfigureVfGUID(vfAddr, pfAddr, 
 }
 
 // CreateVDPADevice mocks base method.
-func (m *MockHostManagerInterface) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int) error {
+func (m *MockHostManagerInterface) CreateVDPADevice(pciAddr, vdpaType string, maxVirtQueuePairs int, virtioFeatures []string) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateVDPADevice", pciAddr, vdpaType, maxVirtQueuePairs)
+	ret := m.ctrl.Call(m, "CreateVDPADevice", pciAddr, vdpaType, maxVirtQueuePairs, virtioFeatures)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // CreateVDPADevice indicates an expected call of CreateVDPADevice.
-func (mr *MockHostManagerInterfaceMockRecorder) CreateVDPADevice(pciAddr, vdpaType, maxVirtQueuePairs any) *gomock.Call {
+func (mr *MockHostManagerInterfaceMockRecorder) CreateVDPADevice(pciAddr, vdpaType, maxVirtQueuePairs, virtioFeatures any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVDPADevice", reflect.TypeOf((*MockHostManagerInterface)(nil).CreateVDPADevice), pciAddr, vdpaType, maxVirtQueuePairs)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVDPADevice", reflect.TypeOf((*MockHostManagerInterface)(nil).CreateVDPADevice), pciAddr, vdpaType, maxVirtQueuePairs, virtioFeatures)
 }
 
 // DeleteVDPADevice mocks base method.
@@ -369,6 +369,20 @@ func (m *MockHostManagerInterface) DiscoverVDPAType(pciAddr string) string {
 func (mr *MockHostManagerInterfaceMockRecorder) DiscoverVDPAType(pciAddr any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiscoverVDPAType", reflect.TypeOf((*MockHostManagerInterface)(nil).DiscoverVDPAType), pciAddr)
+}
+
+// DiscoverVDPAVirtioFeatures mocks base method.
+func (m *MockHostManagerInterface) DiscoverVDPAVirtioFeatures(pciAddr string) []string {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DiscoverVDPAVirtioFeatures", pciAddr)
+	ret0, _ := ret[0].([]string)
+	return ret0
+}
+
+// DiscoverVDPAVirtioFeatures indicates an expected call of DiscoverVDPAVirtioFeatures.
+func (mr *MockHostManagerInterfaceMockRecorder) DiscoverVDPAVirtioFeatures(pciAddr any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DiscoverVDPAVirtioFeatures", reflect.TypeOf((*MockHostManagerInterface)(nil).DiscoverVDPAVirtioFeatures), pciAddr)
 }
 
 // EnableHwTcOffload mocks base method.

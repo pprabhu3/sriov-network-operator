@@ -49,6 +49,9 @@ type NetlinkLib interface {
 	// VDPAGetDevByName returns VDPA device selected by name
 	// Equivalent to: `vdpa dev show <name>`
 	VDPAGetDevByName(name string) (*netlink.VDPADev, error)
+	// VDPAGetDevConfigByName returns VDPA device configuration selected by name
+	// Equivalent to: `vdpa dev config show <name>`
+	VDPAGetDevConfigByName(name string) (*netlink.VDPADevConfig, error)
 	// VDPADelDev removes VDPA device
 	// Equivalent to: `vdpa dev del <name>`
 	VDPADelDev(name string) error
@@ -154,6 +157,12 @@ func (w *libWrapper) DevLinkSetEswitchMode(dev *netlink.DevlinkDevice, newMode s
 // Equivalent to: `vdpa dev show <name>`
 func (w *libWrapper) VDPAGetDevByName(name string) (*netlink.VDPADev, error) {
 	return netlink.VDPAGetDevByName(name)
+}
+
+// VDPAGetDevConfigByName returns VDPA device configuration selected by name
+// Equivalent to: `vdpa dev config show <name>`
+func (w *libWrapper) VDPAGetDevConfigByName(name string) (*netlink.VDPADevConfig, error) {
+	return netlink.VDPAGetDevConfigByName(name) // includes Features bitmap among other config
 }
 
 // VDPADelDev removes VDPA device

@@ -44,14 +44,15 @@ type Interface struct {
 }
 
 type VfGroup struct {
-	ResourceName      string `json:"resourceName,omitempty"`
-	DeviceType        string `json:"deviceType,omitempty"`
-	VfRange           string `json:"vfRange,omitempty"`
-	PolicyName        string `json:"policyName,omitempty"`
-	Mtu               int    `json:"mtu,omitempty"`
-	IsRdma            bool   `json:"isRdma,omitempty"`
-	VdpaType          string `json:"vdpaType,omitempty"`
-	MaxVirtQueuePairs int    `json:"maxVirtQueuePairs,omitempty"`
+	ResourceName      string   `json:"resourceName,omitempty"`
+	DeviceType        string   `json:"deviceType,omitempty"`
+	VfRange           string   `json:"vfRange,omitempty"`
+	PolicyName        string   `json:"policyName,omitempty"`
+	Mtu               int      `json:"mtu,omitempty"`
+	IsRdma            bool     `json:"isRdma,omitempty"`
+	VdpaType          string   `json:"vdpaType,omitempty"`
+	MaxVirtQueuePairs int      `json:"maxVirtQueuePairs,omitempty"`
+	VirtioFeatures    []string `json:"virtioFeatures,omitempty"`
 }
 
 type InterfaceExt struct {
@@ -77,20 +78,21 @@ type InterfaceExt struct {
 type InterfaceExts []InterfaceExt
 
 type VirtualFunction struct {
-	Name              string `json:"name,omitempty"`
-	Mac               string `json:"mac,omitempty"`
-	Assigned          string `json:"assigned,omitempty"`
-	Driver            string `json:"driver,omitempty"`
-	PciAddress        string `json:"pciAddress"`
-	Vendor            string `json:"vendor,omitempty"`
-	DeviceID          string `json:"deviceID,omitempty"`
-	Vlan              int    `json:"Vlan,omitempty"`
-	Mtu               int    `json:"mtu,omitempty"`
-	VfID              int    `json:"vfID"`
-	VdpaType          string `json:"vdpaType,omitempty"`
-	MaxVirtQueuePairs int    `json:"maxVirtQueuePairs,omitempty"`
-	RepresentorName   string `json:"representorName,omitempty"`
-	GUID              string `json:"guid,omitempty"`
+	Name              string   `json:"name,omitempty"`
+	Mac               string   `json:"mac,omitempty"`
+	Assigned          string   `json:"assigned,omitempty"`
+	Driver            string   `json:"driver,omitempty"`
+	PciAddress        string   `json:"pciAddress"`
+	Vendor            string   `json:"vendor,omitempty"`
+	DeviceID          string   `json:"deviceID,omitempty"`
+	Vlan              int      `json:"Vlan,omitempty"`
+	Mtu               int      `json:"mtu,omitempty"`
+	VfID              int      `json:"vfID"`
+	VdpaType          string   `json:"vdpaType,omitempty"`
+	MaxVirtQueuePairs int      `json:"maxVirtQueuePairs,omitempty"`
+	VirtioFeatures    []string `json:"virtioFeatures,omitempty"`
+	RepresentorName   string   `json:"representorName,omitempty"`
+	GUID              string   `json:"guid,omitempty"`
 }
 
 // Bridges contains list of bridges

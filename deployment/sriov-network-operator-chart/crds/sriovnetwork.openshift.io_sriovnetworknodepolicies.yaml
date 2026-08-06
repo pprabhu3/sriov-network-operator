@@ -211,6 +211,12 @@ spec:
                 - virtio
                 - vhost
                 type: string
+              virtioFeatures:
+                description: Virtio feature names to enable on vDPA devices. Requires
+                  vdpaType.
+                items:
+                  type: string
+                type: array
             required:
             - nicSelector
             - nodeSelector

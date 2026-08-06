@@ -149,12 +149,14 @@ func (s *sriov) getVfInfo(vfAddr string, pfName string, eswitchMode string, devi
 	}
 	vdpaType := s.vdpaHelper.DiscoverVDPAType(vfAddr)
 	maxVirtQueuePairs := s.vdpaHelper.DiscoverVDPAMaxVirtQueuePairs(vfAddr)
+	virtioFeatures := s.vdpaHelper.DiscoverVDPAVirtioFeatures(vfAddr)
 	vf := sriovnetworkv1.VirtualFunction{
 		PciAddress:        vfAddr,
 		Driver:            driver,
 		VfID:              id,
 		VdpaType:          vdpaType,
 		MaxVirtQueuePairs: maxVirtQueuePairs,
+		VirtioFeatures:    virtioFeatures,
 	}
 
 	if eswitchMode == sriovnetworkv1.ESwithModeSwitchDev {
@@ -639,7 +641,7 @@ func (s *sriov) configSriovVFDevices(iface *sriovnetworkv1.Interface) error {
 					}
 				}
 				if sriovnetworkv1.GetEswitchModeFromSpec(iface) == sriovnetworkv1.ESwithModeSwitchDev && group.VdpaType != "" {
-					if err := s.vdpaHelper.CreateVDPADevice(addr, group.VdpaType, group.MaxVirtQueuePairs); err != nil {
+					if err := s.vdpaHelper.CreateVDPADevice(addr, group.VdpaType, group.MaxVirtQueuePairs, group.VirtioFeatures); err != nil {
 						log.Log.Error(err, "configSriovVFDevices(): fail to create VDPA device",
 							"vdpaType", group.VdpaType, "device", addr)
 						return err
